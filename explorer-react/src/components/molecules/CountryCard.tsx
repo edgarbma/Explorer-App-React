@@ -1,57 +1,63 @@
+// src/components/molecules/CountryCard.tsx
 import type { JSX } from 'react';
 import { Link } from 'react-router-dom';
 import type { Country } from '../../types/country';
 
 export interface CountryCardProps {
     country: Country;
-}
+    isInitiallyVisible?: boolean;
+    }
 
-    export function CountryCard({ country }: CountryCardProps): JSX.Element {
-    const countryCode = country.code || country.codes?.cca3 || country.codes?.cca2 || '';
-    const capitalName = Array.isArray(country.capital)
-        ? country.capital[0]
-        : country.capital || (country.capitals && country.capitals[0]) || 'N/A';
-
-    const flagUrl = country.flags?.svg || country.flags?.url || country.flag?.svg || country.flag?.url || '';
-    const flagAlt = country.flags?.alt || country.flag?.alt || `Bandera de ${country.names.common}`;
-
+    export function CountryCard({
+    country,
+    isInitiallyVisible = false,
+    }: CountryCardProps): JSX.Element {
     return (
         <Link
-        to={`/country/${countryCode}`}
-        className="group bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-slate-200/60 dark:border-slate-800 flex flex-col justify-between hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+        to={`/country/${country.code}`}
+        className="group bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-slate-200/60 dark:border-slate-800 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col cursor-pointer"
         >
-        <div className="relative aspect-\[16/10] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+        {/* Contenedor con aspect-ratio fijo para evitar CLS */}
+        <div className="aspect-[8\/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
             <img
-            src={flagUrl}
-            alt={flagAlt}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            src={country.flags.svg}
+            alt={country.flags.alt || `Bandera de ${country.names.common}`}
+            width={320}
+            height={200}
+            loading={isInitiallyVisible ? 'eager' : 'lazy'}
+            fetchPriority={isInitiallyVisible ? 'high' : 'auto'}
+            onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/flag-placeholder.webp';
+            }}
+            className="block w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
         </div>
 
+        {/* Información del país */}
         <div className="p-5 flex-1 flex flex-col justify-between">
             <div>
-            <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2 line-clamp-1">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 {country.names.common}
-            </h4>
-
-            <div className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
-                <p>
+            </h3>
+            <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                <li>
                 <span className="font-semibold text-slate-700 dark:text-slate-300">Población:</span>{' '}
                 {country.population.toLocaleString()}
-                </p>
-                <p>
+                </li>
+                <li>
                 <span className="font-semibold text-slate-700 dark:text-slate-300">Región:</span>{' '}
                 {country.region}
-                </p>
-                <p>
+                </li>
+                <li>
                 <span className="font-semibold text-slate-700 dark:text-slate-300">Capital:</span>{' '}
-                {capitalName}
-                </p>
-            </div>
+                {country.capital || 'N/A'}
+                </li>
+            </ul>
             </div>
 
-            <span className="mt-4 inline-block text-center w-full py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:bg-orange-500 group-hover:text-white text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
-            Ver detalle
+            <span className="mt-4 inline-flex items-center text-xs font-semibold text-slate-900 dark:text-slate-200 group-hover:translate-x-1 transition-transform">
+            Ver detalle →
             </span>
         </div>
         </Link>
